@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pauta Escolar</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="caixa">
+<img class="logotipo" src="logo.png" alt="Logo">
+<h1>Instituto Médio Politécnico Profissional do Huambo</h1>
+
+<div id="areaProfessor">
+<h2>Área do Professor</h2>
+<input id="numero" placeholder="Número do aluno (ex: 001)">
+<input id="nome" placeholder="Nome completo do aluno">
+<input id="turma" placeholder="Turma (ex: 10ª A)">
+<div id="disciplinas"></div>
+<button onclick="guardar()">Guardar aluno</button>
+<h2>Alunos guardados</h2>
+<div id="lista"></div>
+</div>
+
+<div id="areaAluno">
+<h2>Área do Aluno</h2>
+<input id="procura" placeholder="O teu número (ex: 001)">
+<button onclick="verPauta()">Ver minha pauta</button>
+<div id="pauta"></div>
+</div>
+</div>
+
+<script>
+const materias=['Matemática','Física','Química','Biologia','Português','Inglês','História','Geografia','Filosofia','Educação Física','Informática'];
+let alunos=JSON.parse(localStorage.getItem('alunos')||'[]');
+
+const caixaDisc=document.getElementById('disciplinas');
+materias.forEach(function(m,i){
+  caixaDisc.innerHTML+='<input type="number" min="0" max="20" step="0.1" id="nota'+i+'" placeholder="'+m+' (0-20)">';
+});
+
+function guardar(){
+  const numero=document.getElementById('numero').value.trim();
+  const nome=document.getElementById('nome').value.trim();
+  const turma=document.getElementById('turma').value.trim();
+  if(!numero||!nome){alert('Preenche número e nome');return;}
+
+  const notas=materias.map(function(m,i){
+    return parseFloat(document.getElementById('nota'+i).value)||0;
+  });
+
+  const existente=alunos.findIndex(function(a){return a.numero===numero;});
+  const aluno={numero:numero,nome:nome,turma:turma,notas:notas};
+  if(existente>=0) alunos[existente]=aluno;
+  else alunos.push(aluno);
+
+  localStorage.setItem('alunos',JSON.stringify(alunos));
+  mostrarLista();
+  alert('Aluno '+nome+' guardado! Total: '+alunos.length);
+
+  document.getElementById('numero').value='';
+  document.getElementById('nome').value='';
+  document.getElementById('turma').value='';
+  materias.forEach(function(m,i){document.getElementById('nota'+i).value='';});
+}
+
+function mostrarLista(){
+  const lista=document.getElementById('lista');
+  lista.innerHTML=alunos.length?'':'<p>Nenhum aluno ainda.</p>';
+  alunos.forEach(function(a){
+    lista.innerHTML+='<p><button onclick="abrirPauta(\''+a.numero+'\')">'+a.numero+' - '+a.nome+'</button></p>';
+  });
+}
+
+function abrirPauta(numero){
+  document.getElementById('procura').value=numero;
+  verPauta();
+}
+
+function verPauta(){
+  const numero=document.getElementById('procura').value.trim();
+  const aluno=alunos.find(function(a){return a.numero===numero;});
+  const pauta=document.getElementById('pauta');
+  if(!aluno){pauta.innerHTML='<p>Aluno não encontrado.</p>';return;}
+
+  let soma=0;
+  let linhas='';
+  materias.forEach(function(m,i){
+    const nota=aluno.notas[i];
+    soma+=nota;
+    const p=Math.round(nota/20*100);
+    const classe=nota>=10?'aprovado':'reprovado';
+    const res=nota>=10?'APROVADO':'REPROVADO';
+    linhas+='<tr><td>'+m+'</td><td>'+nota+'</td><td class="'+classe+'">'+res+'</td><td><div class="barra-fundo"><div class="barra" style="width:'+p+'%">'+p+'%</div></div></td></tr>';
+  });
+
+  const media=(soma/materias.length).toFixed(1);
+  pauta.innerHTML='<h2>'+aluno.nome+'</h2><p>Número: '+aluno.numero+' | Turma: '+aluno.turma+'</p><table><tr><th>Disciplina</th><th>Nota</th><th>Resultado</th><th>Barra</th></tr>'+linhas+'</table><h2>Média: '+media+'</h2>';
+}
+
+mostrarLista();
+</script>
+</body>
+</html>
