@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pauta Eletrónica - Neves Júlio</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="caixa">
+<img src="logo.png" alt="Logo" class="logo">
+<h1>Instituto Médio Técnico Profissional Neves Júlio</h1>
+<h2>Pauta Eletrónica</h2>
+
+<div class="botoes">
+<button onclick="mostrar('professor')">Área do Professor</button>
+<button onclick="mostrar('aluno')">Área do Aluno</button>
+</div>
+
+<section id="professor" class="oculto">
+<h3>Lançar Notas</h3>
+<input id="idProf" placeholder="ID do aluno">
+<input id="nomeProf" placeholder="Nome do aluno">
+<input id="turmaProf" placeholder="Turma">
+<div id="notasProf"></div>
+<button onclick="guardar()">Guardar Notas</button>
+<p id="msgProf"></p>
+</section>
+
+<section id="aluno" class="oculto">
+<h3>Consultar Pauta</h3>
+<input id="idAluno" placeholder="Digite o seu ID">
+<button onclick="consultar()">Consultar</button>
+<div id="resultado"></div>
+</section>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
