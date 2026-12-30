@@ -46,3 +46,48 @@ td:first-child{text-align:left;font-weight:bold}
 <input id="senhaProf" type="password" placeholder="Senha">
 <button class="preto" onclick="entrarProf()">Entrar como professor</button>
 </div>
+  <div class="card" id="professor">
+<h3>👨‍🏫 Cadastrar estudante / Lançar nota</h3>
+<label>🆔 Número do BI do aluno</label>
+<input id="pId" placeholder="Ex: 123456789LA123">
+<label>Nome do aluno</label>
+<input id="pNome" placeholder="Nome completo">
+<label>Curso</label>
+<select id="pCurso" onchange="atualizarClasses()">
+<option>GSI</option>
+<option>Gestão Empresarial</option>
+<option>Energia e Instalações Elétricas</option>
+</select>
+<label>Classe</label>
+<select id="pClasse" onchange="atualizarDisciplinas()"></select>
+<button onclick="cadastrarAluno()">Cadastrar estudante</button>
+<hr>
+<label>Disciplina</label>
+<select id="pDisciplina"></select>
+<label>Nota 1 - N1 (0 a 20)</label>
+<input id="pN1" type="number" min="0" max="20" step="0.1">
+<label>Nota 2 - N2 (0 a 20)</label>
+<input id="pN2" type="number" min="0" max="20" step="0.1">
+<label>Nota 3 - N3 (0 a 20)</label>
+<input id="pN3" type="number" min="0" max="20" step="0.1">
+<button onclick="guardarNota()">Guardar nota online</button>
+<button class="preto" onclick="location.reload()">Sair</button>
+</div>
+<div id="resultado">
+<div class="card">
+<h3 id="nomeAluno"></h3>
+<p id="infoAluno"></p>
+<div class="resumo">
+<div>Média geral<b id="mediaGeral">-</b></div>
+<div>Percentagem<b id="percGeral">-</b></div>
+<div>Desempenho<b id="desempGeral" style="font-size:16px">-</b></div>
+</div>
+</div>
+<table>
+<thead><tr><th>Disciplina</th><th>N1</th><th>N2</th><th>N3</th><th>Média</th><th>%</th><th>Desempenho</th><th>Resultado</th></tr></thead>
+<tbody id="lista"></tbody>
+</table>
+<button onclick="window.print()">Imprimir pauta</button>
+<button class="preto" onclick="location.reload()">Sair</button>
+</div>
+</main>
