@@ -120,3 +120,81 @@ const CURSOS = {
 "11ª": ["Eletricidade","Instalações Elétricas","FAI","Língua Portuguesa","Matemática","Educação Física","Física","Química","P.O","Máquinas Elétricas","Empreendedorismo","Desenho Técnico","Tecnologia Eletrónica","Inglês"]
 }
 };
+window.atualizarClasses = function(){
+  let curso=document.getElementById('pCurso').value;
+  let sel=document.getElementById('pClasse'); sel.innerHTML='';
+  Object.keys(CURSOS[curso]).forEach(c=>sel.innerHTML+=`<option>${c}</option>`);
+  atualizarDisciplinas();
+}
+window.atualizarDisciplinas = function(){
+  let curso=document.getElementById('pCurso').value;
+  let classe=document.getElementById('pClasse').value;
+  let sel=document.getElementById('pDisciplina'); sel.innerHTML='';
+  CURSOS[curso][classe].forEach(d=>sel.innerHTML+=`<option>${d}</option>`);
+}
+atualizarClasses();
+function desempenho(m){ if(m>=19) return "Excelente"; if(m>=17) return "Muito Bom"; if(m>=14) return "Bom"; if(m>=10) return "Suficiente"; return "Insuficiente"; }
+window.entrarProf = function(){
+  if(document.getElementById('senhaProf').value !== SENHA_PROFESSOR){alert('Senha errada');return;}
+  document.getElementById('login').style.display='none';
+  document.getElementById('professor').style.display='block';
+}
+window.cadastrarAluno = async function(){
+  let id=document.getElementById('pId').value.trim().toUpperCase().replace(/\s/g,'');
+  let nome=document.getElementById('pNome').value.trim();
+  let curso=document.getElementById('pCurso').value;
+  let classe=document.getElementById('pClasse').value;
+  if(!id||!nome){alert('Preenche o BI e o nome do estudante');return;}
+  try{ await setDoc(doc(db,"alunos",id),{nome:nome,curso:curso,classe:classe},{merge:true});
+    alert('Estudante cadastrado: '+nome+' - '+curso+' '+classe);
+  }catch(e){alert('Erro: '+e.message);}
+}
+window.guardarNota = async function(){
+  let id=document.getElementById('pId').value.trim().toUpperCase().replace(/\s/g,'');
+  let nome=document.getElementById('pNome').value.trim();
+  let curso=document.getElementById('pCurso').value;
+  let classe=document.getElementById('pClasse').value;
+  let disc=document.getElementById('pDisciplina').value;
+  let n1=parseFloat(document.getElementById('pN1').value);
+  let n2=parseFloat(document.getElementById('pN2').value);
+  let n3=parseFloat(document.getElementById('pN3').value);
+  if(!id||!nome||isNaN(n1)||isNaN(n2)||isNaN(n3)){alert('Preenche tudo, BI, nome, N1 N2 e N3');return;}
+  if(n1<0||n1>20||n2<0||n2>20||n3<0||n3>20){alert('Nota tem de ser de 0 a 20');return;}
+  try{ await setDoc(doc(db,"alunos",id),{nome:nome,curso:curso,classe:classe,notas:{[disc]:[n1,n2,n3]}},{merge:true});
+    alert('Nota guardada online: '+nome+' - '+curso+' '+classe+' - '+disc);
+  }catch(e){alert('Erro: '+e.message);}
+}
+window.verPauta = async function(){
+  let id=document.getElementById('idAluno').value.trim().toUpperCase().replace(/\s/g,'');
+  if(!id){alert('Mete o número do BI');return;}
+  try{
+    let snap=await getDoc(doc(db,"alunos",id));
+    if(!snap.exists()){alert('BI errado ou ainda sem notas');return;}
+    let aluno=snap.data(); let curso=aluno.curso || "GSI";
+    let disciplinas=(CURSOS[curso] && CURSOS[curso][aluno.classe]) ? CURSOS[curso][aluno.classe] : [];
+    document.getElementById('login').style.display='none';
+    document.getElementById('resultado').style.display='block';
+    document.getElementById('nomeAluno').innerText=aluno.nome;
+    document.getElementById('infoAluno').innerText=curso+' - '+aluno.classe+' classe';
+    let html='', soma=0, conta=0;
+    disciplinas.forEach(d=>{
+      let n=aluno.notas ? aluno.notas[d] : null;
+      if(n && n.length>=3){
+        let media=(n[0]+n[1]+n[2])/3; soma+=media; conta++;
+        let perc=Math.round(media/20*100);
+        let res=media>=10?'Aprovado':'Reprovado';
+        let classe=media>=10?'aprovado':'reprovado';
+        html+=`<tr><td>${d}</td><td>${n[0]}</td><td>${n[1]}</td><td>${n[2]}</td><td>${media.toFixed(1)}</td><td>${perc}%</td><td>${desempenho(media)}</td><td class="${classe}">${res}</td></tr>`;
+      }else{ html+=`<tr><td>${d}</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>Sem nota</td></tr>`; }
+    });
+    document.getElementById('lista').innerHTML=html;
+    if(conta>0){ let geral=soma/conta;
+      document.getElementById('mediaGeral').innerText=geral.toFixed(1);
+      document.getElementById('percGeral').innerText=Math.round(geral/20*100)+'%';
+      document.getElementById('desempGeral').innerText=desempenho(geral);
+    }
+  }catch(e){alert('Erro: '+e.message);}
+}
+</script>
+</body>
+</html>
