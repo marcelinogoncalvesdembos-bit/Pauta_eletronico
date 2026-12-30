@@ -193,6 +193,7 @@ window.verPauta = async function(){
       document.getElementById('mediaGeral').innerText=geral.toFixed(1);
       document.getElementById('percGeral').innerText=Math.round(geral/20*100)+'%';
       document.getElementById('desempGeral').innerText=desempenho(geral);
+      document.getElementById('classifGeral').innerText=geral>=10?'Aprovado':'Reprovado';
     }
   }catch(e){alert('Erro: '+e.message);}
 }
