@@ -91,3 +91,32 @@ td:first-child{text-align:left;font-weight:bold}
 <button class="preto" onclick="location.reload()">Sair</button>
 </div>
 </main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyBGhOZT7_C3lyOQujYb6xjsctOgxBpVz6M",
+  authDomain: "pauta-electronico.firebaseapp.com",
+  projectId: "pauta-electronico",
+  storageBucket: "pauta-electronico.firebasestorage.app",
+  messagingSenderId: "484768362452",
+  appId: "1:484768362452:web:3782f391a5f6a42f11b041"
+};
+const db = getFirestore(initializeApp(firebaseConfig));
+const SENHA_PROFESSOR = "prof123";
+const CURSOS = {
+"GSI": {
+"10ª": ["Matemática","Física","Química","TLP","TIC","Língua Portuguesa","Empreendedorismo","FAI","SEAC","Educação Física","Inglês"],
+"11ª": ["Língua Portuguesa","Inglês","Matemática","Física","Química","TLP","TIC","SEAC","DT","FAI","Eletrotecnia","Empreendedorismo","Educação Física"],
+"12ª": ["PLP","TRI","Redes","OGI","PT","Matemática","Empreendedorismo","Física","Inglês"]
+},
+"Gestão Empresarial": {
+"10ª": ["Língua Portuguesa","Matemática","T.O.E","FAI","DLC","Economia","Contabilidade Geral","Informática","Educação Física","Inglês"],
+"11ª": ["T.O.E","Introdução ao Direito","Informática","Língua Portuguesa","Matemática","GRH","Sociologia","FAI","Educação Física","Contabilidade Financeira","Inglês"],
+"12ª": ["TCE","DLS","Contabilidade Analítica","PT","Matemática","T.O.E","Análise Económica e Financeira","Gestão de Orçamento","Gestão Comercial"]
+},
+"Energia e Instalações Elétricas": {
+"10ª": ["Eletricidade","FAI","Língua Portuguesa","Matemática","Educação Física","Física","Química","P.O","Empreendedorismo","Desenho Técnico","Tecnologia Eletrónica","Inglês"],
+"11ª": ["Eletricidade","Instalações Elétricas","FAI","Língua Portuguesa","Matemática","Educação Física","Física","Química","P.O","Máquinas Elétricas","Empreendedorismo","Desenho Técnico","Tecnologia Eletrónica","Inglês"]
+}
+};
