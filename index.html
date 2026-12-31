@@ -147,7 +147,7 @@ window.cadastrarAluno = async function(){
   let curso=document.getElementById('pCurso').value;
   let classe=document.getElementById('pClasse').value;
   if(!id||!nome){alert('Preenche o BI e o nome do estudante');return;}
-  try{ await setDoc(doc(db,"alunos",id),{nome:nome,curso:curso,classe:classe},{merge:true});
+  try{ await setDoc(doc(db,"alunos",id),{nome:nome,curso:curso,classe:classe, pagou:document.getElementById('pPagou').checked},{merge:true});
     alert('Estudante cadastrado: '+nome+' - '+curso+' '+classe);
   }catch(e){alert('Erro: '+e.message);}
 }
